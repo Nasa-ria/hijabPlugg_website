@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $campaign->subject }}</title>
     <style>
-        body { margin: 0; padding: 0; background-color: #fff8e1; color: #333333; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { margin: 0; padding: 0; background-color: #fffbeb; color: #333333; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
         .container { width: 100%; max-width: 680px; margin: 0 auto; }
         .button { display: inline-block; padding: 14px 28px; border-radius: 999px; background-color: #3a1234; color: #ffffff !important; text-decoration: none; font-weight: 600; }
         .hero { background-color: #ffffff; border-radius: 32px; overflow: hidden; }
@@ -14,7 +14,7 @@
         .headline { color: #111827; font-size: 32px; line-height: 40px; font-weight: 700; margin: 0 0 16px; }
         .subheadline { color: #6b7280; font-size: 16px; line-height: 26px; margin: 0 0 24px; }
         .small-text { color: #9ca3af; font-size: 12px; line-height: 18px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
-        .product-card { border-radius: 24px; overflow: hidden; background-color: #fdefc4; }
+        .product-card { border-radius: 24px; overflow: hidden; background-color: #fff5d6; }
         .footer-link { color: #3a1234; text-decoration: none; }
         @media only screen and (max-width: 600px) {
             .container { padding: 0 20px; }

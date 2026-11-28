@@ -2,7 +2,7 @@
     Admin invitation email (App\Mail\AdminInviteMail). Same branded look as the order emails.
 --}}
 @php
-    $plum = '#3a1234'; $rose = '#e0708a'; $roseDark = '#c2506b'; $porcelain = '#fff8e1';
+    $plum = '#3a1234'; $rose = '#e0708a'; $roseDark = '#c2506b'; $porcelain = '#fffbeb';
     $serif = "'Bodoni Moda', Georgia, 'Times New Roman', serif";
     $sans = "Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 @endphp

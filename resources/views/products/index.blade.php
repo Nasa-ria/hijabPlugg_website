@@ -35,11 +35,6 @@
                         Best sellers
                     </a>
                 </div>
-                <ul class="mt-9 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-brand-900" role="list">
-                    <li class="shop-hero__perk"><i class="fas fa-truck text-brand-700" aria-hidden="true"></i> Pay delivery on arrival in Ghana</li>
-                    <li class="shop-hero__perk"><i class="fas fa-plane-departure text-brand-700" aria-hidden="true"></i> DHL Express worldwide</li>
-                    <li class="shop-hero__perk"><i class="fas fa-lock text-brand-700" aria-hidden="true"></i> Secure Paystack checkout</li>
-                </ul>
             </div>
 
             @if($heroProducts->isNotEmpty())

@@ -18,7 +18,7 @@
     <style>
         @page { margin: 28px 34px; }
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #2d2a32; background: {{ $pdf ? '#fff' : '#fdefc4' }}; }
+        body { margin: 0; font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #2d2a32; background: {{ $pdf ? '#fff' : '#fff5d6' }}; }
         .sheet { max-width: 800px; margin: {{ $pdf ? '0' : '32px auto' }}; background: #fff; padding: {{ $pdf ? '0' : '44px 48px' }}; {{ $pdf ? '' : 'border-radius: 18px; box-shadow: 0 20px 50px -30px rgba(58,18,52,.45);' }} }
         table { width: 100%; border-collapse: collapse; }
         td, th { vertical-align: top; }
