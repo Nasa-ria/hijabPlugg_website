@@ -50,7 +50,8 @@ return [
             'use_path_style_endpoint' => true,
             // https://<project-ref>.supabase.co/storage/v1/object/public/<bucket>
             'url' => env('SUPABASE_STORAGE_URL'),
-            'throw' => false,
+            // Fail loudly: a failed upload must not save the product with an empty image
+            'throw' => true,
         ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
