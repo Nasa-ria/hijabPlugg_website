@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
  * Invoices / payment receipts for orders. One template, shown as a printable page
  * or downloaded as a PDF. Amounts are GHS, the currency the customer was charged in.
  *
- *  - Customers: their own paid orders only.
+ *  - Customers (or the guest browser that placed the order): their own paid orders only.
  *  - Admins (orders permission): any order; unpaid orders are marked as such.
  */
 class InvoiceController extends Controller
@@ -40,7 +40,7 @@ class InvoiceController extends Controller
             return;
         }
 
-        abort_unless($user && $user->id === $order->user_id, 403);
+        abort_unless($order->isViewableBy($user), 403);
         abort_unless($order->payment_status === 'paid', 404, 'The receipt is available once the order is paid.');
     }
 

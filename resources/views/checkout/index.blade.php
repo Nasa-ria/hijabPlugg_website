@@ -30,9 +30,22 @@
                   data-checkout data-quote-url="{{ route('checkout.shipping-quote') }}" data-domestic="{{ $domesticCountry }}">
                 @csrf
 
+                @guest
+                    <p class="rounded-xl bg-cream-100 px-4 py-3 text-sm text-gray-600">
+                        Checking out as a guest. No account needed.
+                        <a href="{{ route('login') }}" class="font-semibold text-brand-600 hover:underline">Sign in</a> to use your saved details.
+                    </p>
+                @endguest
+
+                <div class="space-y-3">
+                    <label for="name" class="text-sm font-semibold text-gray-700">Full Name</label>
+                    <input id="name" type="text" name="name" value="{{ old('name', $user?->name) }}" placeholder="Your full name" required autocomplete="name" class="input-field @error('name') border-red-500 ring-red-100 @enderror">
+                    @error('name')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                </div>
+
                 <div class="space-y-3">
                     <label for="email" class="text-sm font-semibold text-gray-700">Email Address</label>
-                    <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" placeholder="you@example.com" required autocomplete="email" class="input-field @error('email') border-red-500 ring-red-100 @enderror">
+                    <input id="email" type="email" name="email" value="{{ old('email', $user?->email) }}" placeholder="you@example.com" required autocomplete="email" class="input-field @error('email') border-red-500 ring-red-100 @enderror">
                     <p class="text-xs text-gray-500">We'll send your receipt and order updates here.</p>
                     @error('email')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
@@ -49,28 +62,28 @@
 
                 <div class="space-y-3">
                     <label for="shipping_address" class="text-sm font-semibold text-gray-700">Street Address</label>
-                    <input id="shipping_address" type="text" name="shipping_address" value="{{ old('shipping_address', $user->address) }}" placeholder="House number, street, area" required autocomplete="street-address" class="input-field @error('shipping_address') border-red-500 ring-red-100 @enderror">
+                    <input id="shipping_address" type="text" name="shipping_address" value="{{ old('shipping_address', $user?->address) }}" placeholder="House number, street, area" required autocomplete="street-address" class="input-field @error('shipping_address') border-red-500 ring-red-100 @enderror">
                     @error('shipping_address')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="space-y-3">
                         <label for="city" class="text-sm font-semibold text-gray-700">City</label>
-                        <input id="city" type="text" name="city" value="{{ old('city', $user->city) }}" placeholder="City" required autocomplete="address-level2" class="input-field @error('city') border-red-500 ring-red-100 @enderror" data-quote-field>
+                        <input id="city" type="text" name="city" value="{{ old('city', $user?->city) }}" placeholder="City" required autocomplete="address-level2" class="input-field @error('city') border-red-500 ring-red-100 @enderror" data-quote-field>
                         @error('city')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div class="space-y-3">
                         <label for="postal_code" class="text-sm font-semibold text-gray-700">
                             Postal Code <span class="font-normal text-gray-400" data-postal-optional @if(! $isDomestic) hidden @endif>(optional in Ghana)</span>
                         </label>
-                        <input id="postal_code" type="text" name="postal_code" value="{{ old('postal_code', $user->postal_code) }}" placeholder="Postal code / GhanaPost GPS" autocomplete="postal-code" class="input-field @error('postal_code') border-red-500 ring-red-100 @enderror" data-quote-field>
+                        <input id="postal_code" type="text" name="postal_code" value="{{ old('postal_code', $user?->postal_code) }}" placeholder="Postal code / GhanaPost GPS" autocomplete="postal-code" class="input-field @error('postal_code') border-red-500 ring-red-100 @enderror" data-quote-field>
                         @error('postal_code')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                     </div>
                 </div>
 
                 <div class="space-y-3">
                     <label for="phone" class="text-sm font-semibold text-gray-700">Phone Number</label>
-                    <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="+233 XX XXX XXXX" required autocomplete="tel" class="input-field @error('phone') border-red-500 ring-red-100 @enderror">
+                    <input id="phone" type="tel" name="phone" value="{{ old('phone', $user?->phone) }}" placeholder="+233 XX XXX XXXX" required autocomplete="tel" class="input-field @error('phone') border-red-500 ring-red-100 @enderror">
                     @error('phone')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
 

@@ -2,7 +2,7 @@
     "New order" email for the store (App\Mail\NewOrderAdminMail). Same branded look as the customer emails.
 --}}
 @php
-    $plum = '#3a1234'; $rose = '#e0708a'; $porcelain = '#faf4ef'; $line = '#e8d8cf';
+    $plum = '#3a1234'; $rose = '#e0708a'; $porcelain = '#fff8e1'; $line = '#f8e2a0';
     $serif = "'Bodoni Moda', Georgia, 'Times New Roman', serif";
     $sans = "Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif";
     $paid = $order->payment_status === 'paid';
@@ -21,7 +21,7 @@
                 <tr><td style="background:{{ $plum }}; padding:22px 32px;">
                     <span style="font-size:11px; letter-spacing:3px; text-transform:uppercase; color:{{ $rose }};">New order</span>
                     <p style="margin:6px 0 0; font-family:{{ $serif }}; font-size:24px; color:{{ $porcelain }};">#{{ $order->order_number }} · ₵{{ number_format($order->total_amount, 2) }}</p>
-                    <p style="margin:6px 0 0; font-size:13px; color:#d9c0b3;">{{ $order->created_at->format('j M Y, g:i a') }}</p>
+                    <p style="margin:6px 0 0; font-size:13px; color:#f0cf75;">{{ $order->created_at->format('j M Y, g:i a') }}</p>
                 </td></tr>
 
                 {{-- Payment + customer --}}

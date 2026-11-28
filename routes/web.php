@@ -93,19 +93,17 @@ Route::post('/track', [\App\Http\Controllers\TrackController::class, 'store'])->
 Route::get('/track-order', [\App\Http\Controllers\OrderTrackingController::class, 'show'])->name('orders.track');
 Route::post('/track-order', [\App\Http\Controllers\OrderTrackingController::class, 'lookup'])->name('orders.track.lookup')->middleware('throttle:10,1');
 
-// Customer Orders and Checkout
-Route::middleware('auth')->group(function () {
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-    Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->name('checkout.shipping-quote')->middleware('throttle:20,1');
-    Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
+// Checkout: open to guests (no account needed). Guests can see only orders placed in their own session.
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware('throttle:10,1');
+Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->name('checkout.shipping-quote')->middleware('throttle:20,1');
+Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 
-    // Orders
-    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('orders.invoice');
-    Route::get('/orders/{order}/invoice/download', [\App\Http\Controllers\InvoiceController::class, 'download'])->name('orders.invoice.download');
-});
+// Orders (detail and receipt pages also work for the guest who placed the order)
+Route::get('/orders', [OrderController::class, 'index'])->name('orders.index')->middleware('auth');
+Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('/orders/{order}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('orders.invoice');
+Route::get('/orders/{order}/invoice/download', [\App\Http\Controllers\InvoiceController::class, 'download'])->name('orders.invoice.download');
 
 // Newsletter subscription
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe');
@@ -124,9 +122,9 @@ Route::get('/size-guide', [PagesController::class, 'sizeGuide'])->name('pages.si
 // Paystack: return address and webhook must come before /payment/{order}
 Route::get('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
 Route::post('/payment/webhook', [PaymentController::class, 'webhook'])->name('payment.webhook');
-Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show')->middleware('auth');
-Route::post('/payment/{order}/initiate', [PaymentController::class, 'initiate'])->name('payment.initiate')->middleware('auth');
-Route::get('/payment/{order}/failed', [PaymentController::class, 'failed'])->name('payment.failed')->middleware('auth');
+Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
+Route::post('/payment/{order}/initiate', [PaymentController::class, 'initiate'])->name('payment.initiate');
+Route::get('/payment/{order}/failed', [PaymentController::class, 'failed'])->name('payment.failed');
 
 // ==========================================
 // ADMIN PANEL ROUTES

@@ -13,9 +13,11 @@
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2">
             <x-invoice-buttons :order="$order" size="sm" />
+            @auth
             <a href="{{ route('orders.index') }}" class="btn-secondary text-sm hidden sm:inline-flex">
                 <i class="fas fa-arrow-left"></i> Back to Orders
             </a>
+            @endauth
         </div>
     </div>
 
@@ -157,9 +159,11 @@
                             <i class="fas fa-credit-card mr-2"></i>Complete Payment
                         </a>
                     @endif
+                    @auth
                     <a href="{{ route('orders.index') }}" class="btn-secondary w-full text-center sm:hidden">
                         <i class="fas fa-arrow-left mr-2"></i>Back to Orders
                     </a>
+                    @endauth
                 </div>
             </div>
         </div>

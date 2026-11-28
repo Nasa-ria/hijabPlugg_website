@@ -16,9 +16,9 @@
     --shop-modal: 450ms;                        /* popup open/close */
     --shop-modal-width: 820px;                  /* popup size on desktop */
     --shop-backdrop: rgba(58, 18, 52, 0.35);    /* dark plum dim behind the popup */
-    --shop-sheet-bg: #faf4ef;                   /* porcelain */
+    --shop-sheet-bg: #fff8e1;                   /* porcelain */
     --shop-selected: #3a1234;                   /* ring around the chosen colour */
-    --shop-image-border: #e8d8cf;               /* border around product photos */
+    --shop-image-border: #f8e2a0;               /* border around product photos */
     --shop-image-radius: 1rem;                  /* rounded corners of product photos */
     --shop-swatch-zoom: 260%;                   /* how far colour swatches zoom into the photo's fabric */
 }
@@ -113,7 +113,7 @@
     display: inline-flex;
     padding: 0.5rem 0.9rem;
     border-radius: 9999px;
-    border: 1px solid #e8d8cf;
+    border: 1px solid #f8e2a0;
     font-size: 0.8125rem;
     color: #3a1234;
     cursor: pointer;
@@ -296,7 +296,7 @@ html.shop-modal-open { overflow: hidden; }
     color: #3a1234;
     transition: background-color 200ms var(--shop-ease);
 }
-.shop-modal__close:hover { background: #f3e9e2; }
+.shop-modal__close:hover { background: #fdefc4; }
 
 .shop-modal__layout {
     display: grid;
@@ -313,7 +313,7 @@ html.shop-modal-open { overflow: hidden; }
     margin-inline: auto;
     overflow: hidden;
     border-radius: 0.75rem;
-    background: #f3e9e2;
+    background: #fdefc4;
 }
 .shop-modal__stage img {
     position: absolute;
@@ -382,7 +382,7 @@ html.shop-modal-open { overflow: hidden; }
     display: inline-flex;
     align-items: center;
     height: 3rem;
-    border: 1px solid #e8d8cf;
+    border: 1px solid #f8e2a0;
     border-radius: 0.75rem;
     background: #fff;
     overflow: hidden;
@@ -393,7 +393,7 @@ html.shop-modal-open { overflow: hidden; }
     color: #66304f;
     transition: background-color 200ms var(--shop-ease);
 }
-.shop-qty button:hover { background: #f3e9e2; }
+.shop-qty button:hover { background: #fdefc4; }
 .shop-qty input {
     width: 2.75rem;
     height: 100%;

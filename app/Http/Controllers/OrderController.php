@@ -27,11 +27,7 @@ class OrderController extends Controller
      */
     public function show(Order $order)
     {
-        $this->middleware('auth');
-
-        if (auth()->id() !== $order->user_id && !auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        abort_unless($order->isViewableBy(auth()->user()), 403);
 
         $order->load('items.product', 'payment');
 

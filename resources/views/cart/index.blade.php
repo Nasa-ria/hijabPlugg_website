@@ -132,19 +132,17 @@
 
                     <x-shop.shipping-notice :type="$domestic ? 'pod' : 'dhl'" class="mb-6" />
 
-                    @auth
-                        <a href="{{ route('checkout.index') }}" class="btn-brand w-full text-center" id="checkout-btn">
-                            <i class="fas fa-lock text-xs"></i>
-                            Secure Checkout
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn-brand w-full text-center mb-3" id="login-checkout-btn">
-                            Sign In to Checkout
-                        </a>
-                        <a href="{{ route('register') }}" class="btn-ghost w-full text-center" id="register-checkout-btn">
-                            Create Account
-                        </a>
-                    @endauth
+                    <a href="{{ route('checkout.index') }}" class="btn-brand w-full text-center" id="checkout-btn">
+                        <i class="fas fa-lock text-xs"></i>
+                        Secure Checkout
+                    </a>
+                    @guest
+                        <p class="mt-3 text-center text-xs text-gray-500">
+                            No account needed.
+                            <a href="{{ route('login') }}" class="font-semibold text-brand-600 hover:underline" id="login-checkout-btn">Sign in</a>
+                            for faster checkout.
+                        </p>
+                    @endguest
 
                     <a href="{{ route('products.index') }}" class="flex items-center justify-center gap-2 mt-4 text-sm font-medium text-gray-400 hover:text-brand-500 transition-colors" id="continue-shopping-link">
                         <i class="fas fa-arrow-left text-xs"></i>Continue Shopping

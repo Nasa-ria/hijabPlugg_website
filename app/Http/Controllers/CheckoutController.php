@@ -35,11 +35,11 @@ class CheckoutController extends Controller
         }
 
         $user = auth()->user();
-        $country = old('country') ?: (Countries::code($user->country) ?? $this->currency->country() ?? config('shipping.domestic_country', 'GH'));
+        $country = old('country') ?: (Countries::code($user?->country) ?? $this->currency->country() ?? config('shipping.domestic_country', 'GH'));
         $destination = [
             'country' => $country,
-            'city' => old('city', $user->city),
-            'postal_code' => old('postal_code', $user->postal_code),
+            'city' => old('city', $user?->city),
+            'postal_code' => old('postal_code', $user?->postal_code),
         ];
         $quote = $this->calculator->isDomestic($country) ? null : $this->calculator->savedQuote($cart, $destination);
         $totals = $this->calculator->totals($cart, $country, $quote);
@@ -137,7 +137,7 @@ class CheckoutController extends Controller
             $order = DB::transaction(function () use ($data, $cart, $destination, $totals, $quote, $displayCurrency) {
                 $order = Order::create([
                     'user_id' => auth()->id(),
-                    'customer_name' => auth()->user()->name,
+                    'customer_name' => trim($data['name']),
                     'customer_email' => strtolower(trim($data['email'])),
                     'customer_phone' => $data['phone'],
                     // All amounts GHS (the source of truth)
@@ -188,6 +188,10 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', $e->getMessage() . ' Please update your cart and try again.');
         }
 
+        if (! auth()->check()) {
+            $order->rememberForGuest();
+        }
+
         session()->forget('cart');
         $this->calculator->forgetQuote();
 
@@ -199,9 +203,7 @@ class CheckoutController extends Controller
      */
     public function confirmation(Order $order)
     {
-        if (auth()->id() !== $order->user_id && !auth()->user()->isAdmin()) {
-            abort(403);
-        }
+        abort_unless($order->isViewableBy(auth()->user()), 403);
 
         $order->load('items.product');
 
@@ -213,6 +215,7 @@ class CheckoutController extends Controller
         $domestic = config('shipping.domestic_country', 'GH');
 
         return array_merge($withContact ? [
+            'name' => 'required|string|max:120',
             'email' => 'required|email|max:150',
             'phone' => 'required|string|max:20',
             'shipping_address' => 'required|string|max:255',

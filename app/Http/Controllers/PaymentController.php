@@ -227,7 +227,6 @@ class PaymentController extends Controller
 
     private function authorizeOrder(Order $order): void
     {
-        $user = auth()->user();
-        abort_unless($user && ($user->id === $order->user_id || $user->isAdmin()), 403);
+        abort_unless($order->isViewableBy(auth()->user()), 403);
     }
 }

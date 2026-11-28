@@ -303,7 +303,7 @@
     right: calc(50% + 16px);
     width: calc(100% - 24px);
     height: 2px;
-    background: #e8d8cf;
+    background: #f8e2a0;
 }
 .order-progress__step.is-done::before,
 .order-progress__step.is-cancelled::before { background: #e0708a; }
@@ -314,7 +314,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    border: 2px solid #e8d8cf;
+    border: 2px solid #f8e2a0;
     background: #fff;
     color: #fff;
 }

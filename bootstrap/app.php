@@ -30,4 +30,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         // API routes always answer in JSON (validation errors included), even without an Accept header
         $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*') || $request->expectsJson());
+
+        // Expired form (419): send the visitor back to the form with a fresh token instead of an error page.
+        // Their typed input is kept, except passwords.
+        // (Laravel converts TokenMismatchException to an HttpException with status 419 before this runs.)
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->back()
+                ->withInput($request->except(['_token', 'password', 'password_confirmation', 'current_password']))
+                ->with('error', 'Your session expired. Please try again.');
+        });
     })->create();

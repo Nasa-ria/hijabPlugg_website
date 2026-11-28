@@ -177,6 +177,29 @@ class Order extends Model
         return $this->customer_email ?: $this->user?->email;
     }
 
+    /**
+     * Guest checkout: remember in the session that this browser placed the order,
+     * so the guest can open its payment, confirmation and receipt pages.
+     */
+    public function rememberForGuest(): void
+    {
+        $ids = session('guest_orders', []);
+        $ids[] = $this->id;
+        session(['guest_orders' => array_values(array_unique(array_slice($ids, -20)))]);
+    }
+
+    /**
+     * The owner, an admin, or the guest browser that placed it.
+     */
+    public function isViewableBy(?User $user): bool
+    {
+        if ($user && (($this->user_id && $user->id === $this->user_id) || $user->isAdmin())) {
+            return true;
+        }
+
+        return in_array($this->id, session('guest_orders', []), true);
+    }
+
     protected static function boot()
     {
         parent::boot();
