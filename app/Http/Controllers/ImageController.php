@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\DataSaver;
 use App\Support\Img;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,34 @@ class ImageController extends Controller
     {
         abort_unless(in_array($width, Img::WIDTHS, true) && Img::resizable($path), 404);
 
+        // Private cloud bucket (Supabase in production)
+        if (Img::cloud()) {
+            $resized = Img::resizedPath($path, $width);
+
+            if (! $stream = $this->bucketStream($resized)) {
+                // Not made yet. Resizing a big photo takes a lot of memory, so only one runs at a time;
+                // while another is running, the original is sent instead and resized on a later visit.
+                $lock = Cache::lock('img-resize', 60);
+                if ($lock->get()) {
+                    try {
+                        Img::make($path, $width);
+                    } catch (\Throwable $e) {
+                        if (! $e instanceof \RuntimeException) {
+                            report($e);
+                        }
+                    } finally {
+                        $lock->release();
+                    }
+                    $stream = $this->bucketStream($resized);
+                }
+            }
+
+            return $stream
+                ? $this->streamResponse($stream, 'image/webp')
+                // Short cache: this address should show the smaller copy once it exists
+                : $this->sendOriginal($path, 'public, max-age=300');
+        }
+
         try {
             $resized = Img::make($path, $width);
         } catch (\RuntimeException) {
@@ -29,53 +58,63 @@ class ImageController extends Controller
             return redirect(Img::original($path), 302);
         }
 
-        // Private cloud bucket (Supabase in production): read the copy and send it ourselves
-        if (Img::cloud()) {
-            $bytes = Storage::disk('public')->get($resized);
-            abort_if($bytes === null || $bytes === '', 404);
-
-            return response($bytes, 200, [
-                'Content-Type' => 'image/webp',
-                'Cache-Control' => 'public, max-age=31536000, immutable',
-            ]);
-        }
-
         return response()->file(Storage::disk('public')->path($resized), [
             'Content-Type' => 'image/webp',
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Cache-Control' => self::CACHE_FOREVER,
         ]);
     }
 
     /**
      * An uploaded file as stored (original photo, blog video) from the private bucket.
-     * Photos are sent by the app; videos are handed off to a short-lived signed bucket link,
-     * so the browser can stream and seek them without going through PHP.
      */
     public function media(string $path)
     {
         abort_unless(Img::cloud() && Img::servable($path), 404);
 
-        $disk = Storage::disk('public');
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        $types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+        return $this->sendOriginal($path, self::CACHE_FOREVER);
+    }
 
-        if (! isset($types[$extension])) {
-            return redirect($disk->temporaryUrl($path, now()->addHours(2)), 302)
+    /** Upload names are random and never reused, so browsers can keep them for good */
+    private const CACHE_FOREVER = 'public, max-age=31536000, immutable';
+
+    private const IMAGE_TYPES = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+
+    /**
+     * Photos are streamed from the bucket (never held whole in memory); videos are handed off to a
+     * short-lived signed bucket link, so the browser can stream and seek them without going through PHP.
+     */
+    private function sendOriginal(string $path, string $cacheControl)
+    {
+        $type = self::IMAGE_TYPES[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;
+
+        if (! $type) {
+            return redirect(Storage::disk('public')->temporaryUrl($path, now()->addHours(2)), 302)
                 ->header('Cache-Control', 'private, max-age=3600');
         }
 
-        try {
-            $bytes = $disk->get($path);
-        } catch (\Throwable) {
-            abort(404);
-        }
-        abort_if($bytes === null || $bytes === '', 404);
+        $stream = $this->bucketStream($path);
+        abort_unless($stream, 404);
 
-        return response($bytes, 200, [
-            'Content-Type' => $types[$extension],
-            // Upload names are random and never reused, so the browser can keep them for good
-            'Cache-Control' => 'public, max-age=31536000, immutable',
-        ]);
+        return $this->streamResponse($stream, $type, $cacheControl);
+    }
+
+    /** @return resource|null */
+    private function bucketStream(string $path)
+    {
+        try {
+            return Storage::disk('public')->readStream($path) ?: null;
+        } catch (\Throwable) {
+            return null; // not there (yet)
+        }
+    }
+
+    /** @param resource $stream */
+    private function streamResponse($stream, string $type, string $cacheControl = self::CACHE_FOREVER)
+    {
+        return response()->stream(function () use ($stream) {
+            fpassthru($stream);
+            fclose($stream);
+        }, 200, ['Content-Type' => $type, 'Cache-Control' => $cacheControl]);
     }
 
     /**
