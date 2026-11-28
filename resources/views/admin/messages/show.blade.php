@@ -52,7 +52,7 @@
                 @csrf
                 <button type="submit" class="btn-secondary">Mark as unread</button>
             </form>
-            <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" onsubmit="return confirm('Delete this message?');" class="sm:ml-auto">
+            <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" data-confirm-title="Delete message?" data-confirm="This message will be permanently deleted." data-confirm-button="Delete" class="sm:ml-auto">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn-danger"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>

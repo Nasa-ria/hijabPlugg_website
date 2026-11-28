@@ -55,11 +55,11 @@ class ProductController extends Controller
             'variants' => 'nullable|array',
             'variants.*.color_name' => 'nullable|string|max:60',
             'new_colour_images' => 'nullable|array|max:20',
-            'new_colour_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'new_colour_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'new_colour_stock' => 'nullable|integer|min:0',
             'variants.*.stock_quantity' => 'nullable|integer|min:0',
             'variants.*.price' => 'nullable|numeric|min:0',
-            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0',
             'stock_quantity' => 'required|integer|min:0',
@@ -71,8 +71,8 @@ class ProductController extends Controller
             'height_cm' => 'nullable|numeric|min:0|max:500',
             'variants.*.sku' => 'nullable|string|max:64',
             'variants.*.cost_price' => 'nullable|numeric|min:0|max:1000000',
-            'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
+            'images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
         ]);
 
         // Create slug
@@ -151,14 +151,14 @@ class ProductController extends Controller
             'variants' => 'nullable|array',
             'variants.*.color_name' => 'nullable|string|max:60',
             'new_colour_images' => 'nullable|array|max:20',
-            'new_colour_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'new_colour_images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'new_colour_stock' => 'nullable|integer|min:0',
             'images' => 'nullable|array|max:20',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'remove_images' => 'nullable|array',
             'variants.*.stock_quantity' => 'nullable|integer|min:0',
             'variants.*.price' => 'nullable|numeric|min:0',
-            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'variants.*.image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
             'price' => 'required|numeric|min:0',
             'sale_price' => 'nullable|numeric|min:0',
             'stock_quantity' => 'required|integer|min:0',
@@ -171,16 +171,21 @@ class ProductController extends Controller
             'variants.*.sku' => 'nullable|string|max:64',
             'variants.*.cost_price' => 'nullable|numeric|min:0|max:1000000',
             'is_available' => 'boolean',
-            'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'main_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:8192',
+            'remove_main_image' => 'nullable|boolean',
         ]);
 
         $this->assertVariantSkusUnique($request, $product);
         $stockBefore = $this->stockSnapshot($product);
 
-        // Handle main image
+        // Main image: replace it, or remove it (the first gallery photo then takes its place)
         if ($request->hasFile('main_image')) {
-            $mainImage = $request->file('main_image')->store('products', 'public');
-            $product->main_image = $mainImage;
+            $old = $product->main_image;
+            $product->main_image = $request->file('main_image')->store('products', 'public');
+            $this->deleteStoredFile($old);
+        } elseif ($request->boolean('remove_main_image') && $product->main_image) {
+            $this->deleteStoredFile($product->main_image);
+            $product->main_image = null;
         }
 
         $product->update([
@@ -200,6 +205,7 @@ class ProductController extends Controller
 
         $this->syncVariants($request, $product);
         $this->syncGallery($request, $product);
+        $this->promoteGalleryPhotoIfNoMain($product);
         $this->logStockChanges($product, $stockBefore, 'adjustment', 'Edited on the product form', $request);
         \App\Services\ProductInsights::flush();
 
@@ -232,7 +238,7 @@ class ProductController extends Controller
 
             if (! empty($row['remove'])) {
                 if ($variant->image) {
-                    Storage::disk('public')->delete($variant->image);
+                    $this->deleteStoredFile($variant->image);
                 }
                 $variant->delete();
                 continue;
@@ -250,7 +256,7 @@ class ProductController extends Controller
 
             if ($request->hasFile("variants.$index.image")) {
                 if ($variant->image) {
-                    Storage::disk('public')->delete($variant->image);
+                    $this->deleteStoredFile($variant->image);
                 }
                 $data['image'] = $request->file("variants.$index.image")->store('products/variants', 'public');
             }
@@ -371,7 +377,7 @@ class ProductController extends Controller
     {
         $product->images()->whereIn('id', $request->input('remove_images', []))->get()
             ->each(function (ProductImage $image) {
-                Storage::disk('public')->delete($image->image_path);
+                $this->deleteStoredFile($image->image_path);
                 $image->delete();
             });
 
@@ -381,6 +387,38 @@ class ProductController extends Controller
                 'image_path' => $file->store('products', 'public'),
                 'sort_order' => $sortOrder++,
             ]);
+        }
+    }
+
+    /**
+     * A product without a main photo shows nothing in the shop grid: use the first gallery photo instead.
+     */
+    private function promoteGalleryPhotoIfNoMain(Product $product): void
+    {
+        if ($product->main_image) {
+            return;
+        }
+
+        $first = $product->images()->orderBy('sort_order')->orderBy('id')->first();
+        if ($first) {
+            $product->update(['main_image' => $first->image_path]);
+            $first->delete(); // the file stays: it is the main photo now
+        }
+    }
+
+    /**
+     * Delete an uploaded file without letting a storage hiccup stop the product from saving.
+     */
+    private function deleteStoredFile(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        try {
+            Storage::disk('public')->delete($path);
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 }

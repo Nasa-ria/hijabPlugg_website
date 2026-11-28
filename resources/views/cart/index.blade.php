@@ -62,7 +62,7 @@
                                 </form>
 
                                 {{-- Remove --}}
-                                <form action="{{ route('cart.remove') }}" method="POST" id="remove-form-{{ $key }}">
+                                <form action="{{ route('cart.remove') }}" method="POST" id="remove-form-{{ $key }}" data-confirm-title="Remove item?" data-confirm="Remove {{ $item['name'] ?? 'this item' }} from your cart?" data-confirm-button="Remove">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $item['product_id'] }}">
                                     <input type="hidden" name="key" value="{{ $key }}">
@@ -82,7 +82,7 @@
 
                 {{-- Clear Cart --}}
                 <div class="pt-2">
-                    <form action="{{ route('cart.clear') }}" method="POST" onsubmit="return confirm('Clear all items from your cart?')" id="clear-cart-form">
+                    <form action="{{ route('cart.clear') }}" method="POST" data-confirm-title="Clear your cart?" data-confirm="All items will be removed from your cart." data-confirm-button="Clear cart" id="clear-cart-form">
                         @csrf
                         <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
                             <i class="fas fa-trash text-[10px]"></i>

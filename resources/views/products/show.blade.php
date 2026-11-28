@@ -341,7 +341,7 @@
 
                         @if(auth()->check() && auth()->id() === $review->user_id)
                             <div class="mt-4 pt-3 border-t border-gray-100">
-                                <form action="{{ route('reviews.destroy', $review) }}" method="POST" onsubmit="return confirm('Delete this review?')" class="inline">
+                                <form action="{{ route('reviews.destroy', $review) }}" method="POST" data-confirm-title="Delete review?" data-confirm="Your review will be permanently deleted." data-confirm-button="Delete" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs font-medium text-red-400 hover:text-red-600 transition-colors flex items-center gap-1" id="delete-review-{{ $review->id }}">

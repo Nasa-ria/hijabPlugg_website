@@ -13,9 +13,12 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Montserrat Variable"', 'Montserrat', ...defaultTheme.fontFamily.sans],
+                // Poppins everywhere (same as the admin). Montserrat is next only to draw the cedi sign ₵,
+                // which Poppins' Latin file doesn't have.
+                sans: ['Poppins', '"Montserrat Variable"', 'Montserrat', ...defaultTheme.fontFamily.sans],
                 script: ['Parisienne', 'cursive'],
-                serif: ['"Bodoni Moda Variable"', '"Bodoni Moda"', ...defaultTheme.fontFamily.serif],
+                // Headings use Poppins too, like the admin
+                serif: ['Poppins', '"Montserrat Variable"', ...defaultTheme.fontFamily.sans],
                 // Craft section only (home page)
                 craft: ['Jost', ...defaultTheme.fontFamily.sans],
                 'craft-display': ['"Playfair Display"', ...defaultTheme.fontFamily.serif],

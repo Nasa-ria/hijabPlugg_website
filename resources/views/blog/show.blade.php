@@ -19,60 +19,113 @@
     $shareText = urlencode($post->title);
 @endphp
 
+@php
+    $typeIcon = ['article' => 'fa-pen-nib', 'video' => 'fa-play', 'tip' => 'fa-lightbulb'][$post->type] ?? 'fa-pen-nib';
+    $authorName = $post->author->name ?? 'Nasaari Store';
+    $hasMedia = $post->video_path || $post->video_embed_url || $post->cover_image;
+@endphp
+
 <article class="bg-cream-100">
-    {{-- Header --}}
-    <header class="max-w-3xl mx-auto px-4 sm:px-6 pt-12 lg:pt-16 text-center">
-        <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 hover:text-brand-700">
-            <i class="fas fa-arrow-left text-xs"></i> Back to blog
-        </a>
+    {{-- Header: soft gradient band with decorative glows --}}
+    <header class="relative overflow-hidden bg-gradient-to-b from-accent-50 via-cream-100 to-cream-100 {{ $hasMedia ? 'pb-40 sm:pb-52' : 'pb-12' }}">
+        <div class="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-accent-200/40 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-10 right-0 h-64 w-64 rounded-full bg-cream-300/60 blur-3xl" aria-hidden="true"></div>
 
-        @unless($post->isPublished())
-            <p class="mt-4 inline-block badge bg-amber-50 text-amber-700 border border-amber-100">Draft — only admins can see this</p>
-        @endunless
+        <div class="relative max-w-3xl mx-auto px-4 sm:px-6 pt-10 lg:pt-14 text-center">
+            <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-brand-700 shadow-sm ring-1 ring-black/5 backdrop-blur hover:bg-white transition-colors">
+                <i class="fas fa-arrow-left text-[10px]"></i> All stories
+            </a>
 
-        <p class="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-500">{{ $post->type_label }}</p>
-        <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-gray-900">{{ $post->title }}</h1>
-        @if($post->excerpt)
-            <p class="mt-4 text-lg text-gray-600">{{ $post->excerpt }}</p>
-        @endif
-        <p class="mt-5 text-sm text-gray-400">
-            By {{ $post->author->name ?? 'Nasaari Store' }} · {{ $post->published_at?->format('F d, Y') }} · {{ $post->reading_time }} min read · {{ number_format($post->views_count) }} views
-        </p>
+            @unless($post->isPublished())
+                <p class="mt-4 inline-block badge bg-amber-50 text-amber-700 border border-amber-100">Draft — only admins can see this</p>
+            @endunless
+
+            <p class="mt-8">
+                <span class="inline-flex items-center gap-2 rounded-full bg-accent-500/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-700">
+                    <i class="fas {{ $typeIcon }}"></i> {{ $post->type_label }}
+                </span>
+            </p>
+            <h1 class="mt-5 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold leading-tight tracking-tight text-brand-900 text-balance">{{ $post->title }}</h1>
+            @if($post->excerpt)
+                <p class="mt-5 text-lg leading-relaxed text-gray-600 max-w-2xl mx-auto">{{ $post->excerpt }}</p>
+            @endif
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-gray-500">
+                <span class="inline-flex items-center gap-2.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-800 text-sm font-semibold text-white ring-4 ring-white">{{ strtoupper(substr($authorName, 0, 1)) }}</span>
+                    <span class="font-medium text-brand-900">{{ $authorName }}</span>
+                </span>
+                @if($post->published_at)
+                    <span class="inline-flex items-center gap-1.5"><i class="far fa-calendar text-accent-400"></i> {{ $post->published_at->format('j M Y') }}</span>
+                @endif
+                @if($post->type !== 'video')
+                    <span class="inline-flex items-center gap-1.5"><i class="far fa-clock text-accent-400"></i> {{ $post->reading_time }} min read</span>
+                @endif
+                <span class="inline-flex items-center gap-1.5"><i class="far fa-eye text-accent-400"></i> {{ number_format($post->views_count) }} {{ Str::plural('view', $post->views_count) }}</span>
+            </div>
+        </div>
     </header>
 
-    {{-- Media --}}
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 mt-10">
-        @if($post->video_path)
-            <video controls preload="metadata" class="w-full rounded-[2rem] shadow-xl shadow-brand-500/10 bg-black"
-                   @if($post->cover_image) poster="{{ \App\Support\Img::url($post->cover_image, 960) }}" @endif>
-                <source src="{{ \App\Support\Img::original($post->video_path) }}">
-                Your browser does not support video playback.
-            </video>
-        @elseif($post->video_embed_url)
-            <div class="relative aspect-video rounded-[2rem] overflow-hidden shadow-xl shadow-brand-500/10 bg-black">
-                <iframe src="{{ $post->video_embed_url }}" title="{{ $post->title }}" class="absolute inset-0 w-full h-full"
-                        frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-        @elseif($post->cover_image)
-            <x-responsive-img :path="$post->cover_image" :alt="$post->title" sizes="(min-width: 1024px) 896px, 92vw" :widths="[480, 720, 960, 1280]" :width="960" :eager="true" class="w-full rounded-[2rem] shadow-xl shadow-brand-500/10 object-cover max-h-[560px]" />
-        @endif
-    </div>
-
-    {{-- Body --}}
-    @if($post->body)
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-10">
-            <div class="blog-prose {{ $post->type === 'tip' ? 'rounded-[2rem] border border-cream-300 bg-white p-8' : '' }}">
-                @if($post->type === 'tip')
-                    <p class="flex items-center gap-2 text-sm font-semibold text-brand-700 mb-4"><i class="fas fa-lightbulb text-amber-500"></i> Quick tip</p>
+    {{-- Media: framed card overlapping the header --}}
+    @if($hasMedia)
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 -mt-32 sm:-mt-44">
+            <div class="rounded-[2rem] bg-white p-2 sm:p-3 shadow-2xl shadow-brand-900/10 ring-1 ring-black/5">
+                @if($post->video_path)
+                    <video controls preload="metadata" class="w-full rounded-[1.5rem] bg-black"
+                           @if($post->cover_image) poster="{{ \App\Support\Img::url($post->cover_image, 960) }}" @endif>
+                        <source src="{{ \App\Support\Img::original($post->video_path) }}">
+                        Your browser does not support video playback.
+                    </video>
+                @elseif($post->video_embed_url)
+                    <div class="relative aspect-video rounded-[1.5rem] overflow-hidden bg-black">
+                        <iframe src="{{ $post->video_embed_url }}" title="{{ $post->title }}" class="absolute inset-0 w-full h-full" loading="lazy"
+                                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                @else
+                    <x-responsive-img :path="$post->cover_image" :alt="$post->title" sizes="(min-width: 1024px) 896px, 92vw" :widths="[480, 720, 960, 1280]" :width="960" :eager="true" class="w-full rounded-[1.5rem] object-cover max-h-[560px]" />
                 @endif
-                {!! $post->body_html !!}
             </div>
         </div>
     @endif
 
+    {{-- Body --}}
+    @if($post->body)
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-10">
+            @if($post->type === 'tip')
+                <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-amber-50 via-white to-accent-50 p-8 sm:p-10 ring-1 ring-amber-100 shadow-xl shadow-amber-500/5">
+                    <i class="fas fa-lightbulb pointer-events-none absolute -right-4 -top-4 text-[9rem] text-amber-200/40" aria-hidden="true"></i>
+                    <p class="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 mb-5">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100"><i class="fas fa-lightbulb text-amber-500"></i></span>
+                        Quick tip
+                    </p>
+                    <div class="blog-prose relative text-lg">{!! $post->body_html !!}</div>
+                </div>
+            @else
+                <div class="rounded-[2rem] bg-white px-6 py-8 sm:px-12 sm:py-12 shadow-xl shadow-brand-900/5 ring-1 ring-black/5">
+                    <div class="blog-prose {{ $post->type === 'article' ? 'blog-prose--article' : '' }}">{!! $post->body_html !!}</div>
+                </div>
+            @endif
+        </div>
+    @endif
+
+    {{-- Shop the look --}}
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-10">
+        <div class="relative overflow-hidden rounded-[2rem] bg-brand-dark px-7 py-8 sm:px-10 sm:flex sm:items-center sm:justify-between gap-6">
+            <div class="pointer-events-none absolute -right-10 -bottom-16 h-48 w-48 rounded-full bg-accent-500/30 blur-3xl" aria-hidden="true"></div>
+            <div class="relative">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-accent-300">Shop the look</p>
+                <p class="mt-2 text-xl font-semibold text-white">Find your next favourite hijab</p>
+                <p class="mt-1 text-sm text-cream-200/70">Breathable fabrics, soft colours, made for every day.</p>
+            </div>
+            <a href="{{ route('products.index') }}" class="relative mt-5 sm:mt-0 inline-flex shrink-0 items-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-accent-500/30 hover:bg-accent-600 transition-colors">
+                Browse the shop <i class="fas fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+    </div>
+
     {{-- Like & Share bar --}}
     <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-10">
-        <div class="flex flex-wrap items-center gap-3 py-5 border-y border-cream-300">
+        <div class="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-black/5">
             <button type="button"
                     class="like-btn inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold border transition-all {{ $likedPost ? 'bg-accent-600 text-white border-accent-600' : 'bg-white text-gray-600 border-gray-200 hover:text-accent-600 hover:border-accent-200' }}"
                     data-url="{{ route('blog.like', $post) }}"
@@ -100,8 +153,12 @@
     </div>
 
     {{-- Comments --}}
-    <section id="comments" class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-        <h2 class="text-2xl font-semibold text-gray-900">Comments <span class="text-gray-400 font-normal">({{ $post->comments_count }})</span></h2>
+    <section id="comments" class="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-14">
+        <div class="rounded-[2rem] bg-white px-6 py-8 sm:px-10 shadow-sm ring-1 ring-black/5">
+        <h2 class="flex items-center gap-3 text-2xl font-semibold text-brand-900">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-50 text-accent-500"><i class="far fa-comments text-lg"></i></span>
+            Comments <span class="text-gray-400 font-normal text-xl">({{ $post->comments_count }})</span>
+        </h2>
 
         @auth
             <form action="{{ route('blog.comments.store', $post) }}" method="POST" class="mt-6 flex gap-3">
@@ -117,7 +174,7 @@
                 </div>
             </form>
         @else
-            <div class="mt-6 rounded-2xl border border-cream-300 bg-white px-6 py-5 text-sm text-gray-600">
+            <div class="mt-6 rounded-2xl bg-cream-100 px-6 py-5 text-sm text-gray-600">
                 <a href="{{ route('login') }}" class="font-semibold text-brand-600 hover:text-brand-700">Sign in</a>
                 or <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-700">create an account</a>
                 to like, comment and reply.
@@ -128,8 +185,9 @@
             @forelse($comments as $comment)
                 @include('blog._comment', ['comment' => $comment])
             @empty
-                <p class="text-sm text-gray-500">No comments yet. Be the first to share your thoughts!</p>
+                <p class="rounded-2xl bg-cream-100 px-5 py-6 text-center text-sm text-gray-500">No comments yet. Be the first to share your thoughts!</p>
             @endforelse
+        </div>
         </div>
     </section>
 </article>
@@ -137,7 +195,8 @@
 {{-- Related posts --}}
 @if($relatedPosts->isNotEmpty())
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <h2 class="section-heading mb-8">More {{ Str::plural(strtolower($post->type_label)) }}</h2>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-accent-600">Keep reading</p>
+        <h2 class="section-heading mt-2 mb-8">More {{ Str::plural(strtolower($post->type_label)) }}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             @foreach($relatedPosts as $related)
                 @include('blog._card', ['post' => $related])

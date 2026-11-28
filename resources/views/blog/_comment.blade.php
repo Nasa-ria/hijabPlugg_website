@@ -38,7 +38,7 @@
             @endauth
 
             @if($comment->canBeDeletedBy(auth()->user()))
-                <form action="{{ route('blog.comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Delete this comment?');">
+                <form action="{{ route('blog.comments.destroy', $comment) }}" method="POST" data-confirm-title="Delete comment?" data-confirm="Your comment will be permanently deleted." data-confirm-button="Delete">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="text-gray-400 hover:text-red-500 transition-colors">Delete</button>

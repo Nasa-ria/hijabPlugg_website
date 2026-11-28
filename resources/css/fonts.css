@@ -18,7 +18,7 @@
 @import '@fontsource/playfair-display/latin-500.css';
 @import '@fontsource/playfair-display/latin-500-italic.css';
 
-/* Admin dashboard only: Poppins (only downloaded on admin pages, where it's used) */
+/* Poppins: the whole site's text and headings (shop and admin) */
 @import '@fontsource/poppins/latin-400.css';
 @import '@fontsource/poppins/latin-500.css';
 @import '@fontsource/poppins/latin-600.css';

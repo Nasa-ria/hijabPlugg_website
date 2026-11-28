@@ -50,11 +50,11 @@
                     <div class="flex flex-wrap gap-2">
                         <a href="{{ route('admin.team.edit', $member) }}" class="btn-secondary btn-sm"><i class="fas fa-pen" aria-hidden="true"></i> Edit access</a>
                         @unless($member->is(auth()->user()))
-                            <form action="{{ route('admin.team.resend', $member) }}" method="POST" onsubmit="return confirm('Send {{ $member->name }} a new temporary password? Their current password will stop working.');">
+                            <form action="{{ route('admin.team.resend', $member) }}" method="POST" data-confirm-tone="neutral" data-confirm-title="Send a new password?" data-confirm="Send {{ $member->name }} a new temporary password? Their current password will stop working." data-confirm-button="Send">
                                 @csrf
                                 <button type="submit" class="btn-secondary btn-sm"><i class="fas fa-paper-plane" aria-hidden="true"></i> Resend sign-in</button>
                             </form>
-                            <form action="{{ route('admin.team.destroy', $member) }}" method="POST" onsubmit="return confirm('Remove admin access for {{ $member->name }}?');">
+                            <form action="{{ route('admin.team.destroy', $member) }}" method="POST" data-confirm-title="Remove admin access?" data-confirm="{{ $member->name }} will no longer be able to sign in to the admin." data-confirm-button="Remove">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-danger btn-sm"><i class="fas fa-user-minus" aria-hidden="true"></i> Remove</button>

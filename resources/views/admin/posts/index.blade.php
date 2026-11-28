@@ -78,7 +78,7 @@
                             <td class="px-4 py-5 align-top text-sm space-y-2">
                                 <a href="{{ route('blog.show', $post) }}" target="_blank" class="btn-secondary btn-sm"><i class="fas fa-eye"></i> View</a>
                                 <a href="{{ route('admin.posts.edit', $post) }}" class="btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
-                                <form action="{{ route('admin.posts.destroy', $post) }}" method="POST" onsubmit="return confirm('Delete this post and all its comments?');">
+                                <form action="{{ route('admin.posts.destroy', $post) }}" method="POST" data-confirm-title="Delete post?" data-confirm="This post and all its comments will be permanently deleted." data-confirm-button="Delete">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>

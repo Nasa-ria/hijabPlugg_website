@@ -10,6 +10,17 @@
         @csrf
         @method('PUT')
 
+        @if($errors->any())
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                <p class="font-semibold">Nothing was saved. Please fix the following:</p>
+                <ul class="mt-1 list-disc pl-5">
+                    @foreach(collect($errors->all())->unique()->take(6) as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
                 <label class="admin-label">Product Name</label>
@@ -60,10 +71,16 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
                 <label class="admin-label">Main Image</label>
-                <input type="file" name="main_image" class="w-full">
                 @if($product->main_image)
-                    <p class="text-gray-500 mt-2">Current: {{ $product->main_image }}</p>
+                    <div class="mb-3 flex items-end gap-4">
+                        <img src="{{ \App\Support\Img::url($product->main_image, 160) }}" alt="Current main photo" class="w-24 h-28 object-cover rounded-lg ring-1 ring-black/10">
+                        <label class="inline-flex items-center gap-1.5 text-sm text-red-600">
+                            <input type="checkbox" name="remove_main_image" value="1" class="rounded border-gray-300 text-accent-600 focus:ring-accent-500"> Remove
+                        </label>
+                    </div>
                 @endif
+                <input type="file" name="main_image" accept="image/*" class="w-full">
+                <p class="text-xs text-gray-500 mt-1">Choose a photo to replace it. If you remove it without choosing one, the first gallery photo becomes the main photo.</p>
                 @error('main_image')<p class="text-red-500 text-sm">{{ $message }}</p>@enderror
             </div>
             <div class="flex items-center gap-4">

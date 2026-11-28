@@ -66,7 +66,7 @@
                             <td class="px-4 py-5 align-top text-gray-500 text-sm">{{ $product->created_at->format('M d, Y') }}</td>
                             <td class="px-4 py-5 align-top text-sm space-y-2">
                                 <a href="{{ route('admin.products.edit', $product) }}" class="btn-secondary btn-sm"><i class="fas fa-edit"></i> Edit</a>
-                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" onsubmit="return confirm('Delete this product?');">
+                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" data-confirm-title="Delete product?" data-confirm="This product will be removed from the shop." data-confirm-button="Delete">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-danger btn-sm"><i class="fas fa-trash"></i> Delete</button>

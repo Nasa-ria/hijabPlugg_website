@@ -83,7 +83,7 @@
                             </div>
                         </form>
 
-                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" onsubmit="return confirm('Are you sure?')" class="inline">
+                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" data-confirm-title="Delete review?" data-confirm="This review will be permanently deleted." data-confirm-button="Delete" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-danger btn-sm">

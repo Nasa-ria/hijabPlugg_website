@@ -39,7 +39,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <a href="{{ route('admin.categories.edit', $category) }}" class="btn-secondary btn-sm mr-2"><i class="fas fa-edit" aria-hidden="true"></i> Edit</a>
-                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Delete category?')" class="inline">
+                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" data-confirm-title="Delete category?" data-confirm="This category will be permanently removed." data-confirm-button="Delete" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-danger btn-sm"><i class="fas fa-trash" aria-hidden="true"></i> Delete</button>
