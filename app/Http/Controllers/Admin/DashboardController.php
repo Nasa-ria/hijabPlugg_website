@@ -179,6 +179,7 @@ class DashboardController extends Controller
     /**
      * Units and revenue per product from paid orders, with a per-colour breakdown.
      */
+    // 
     private function bestSellers(Carbon $from, Carbon $to, int $limit = 6, ?int $categoryId = null): Collection
     {
         
