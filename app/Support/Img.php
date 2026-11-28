@@ -13,7 +13,8 @@ use RuntimeException;
  *   <img src="{{ Img::url($path, 480) }}" srcset="{{ Img::srcset($path) }}" sizes="...">
  * Smaller WebP copies are made once (on first request, or with `php artisan images:optimize`)
  * on the public disk under resized/{width}/…webp and then served as plain static files
- * (from storage/app/public locally, or straight from the Supabase Storage bucket in production).
+ * (from storage/app/public locally; in production the Supabase bucket is private, so the app
+ * reads each file from it and sends it with long browser-cache headers).
  * Originals are never changed.
  */
 class Img
@@ -41,6 +42,11 @@ class Img
         $width = self::nearestWidth($width);
         $resized = self::resizedPath($path, $width);
 
+        // Private cloud bucket: browsers can't open bucket links, so the app serves every copy
+        if (self::cloud()) {
+            return route('image.resize', ['width' => $width, 'path' => $path]);
+        }
+
         // Already made: link the static file directly (no PHP on later requests)
         return self::isMade($resized)
             ? Storage::disk('public')->url($resized)
@@ -52,7 +58,30 @@ class Img
      */
     public static function original(?string $path): string
     {
-        return $path ? Storage::disk('public')->url(ltrim($path, '/')) : '';
+        if (! $path) {
+            return '';
+        }
+
+        // Private cloud bucket: served through the app (see ImageController::media)
+        return self::cloud()
+            ? route('media.show', ['path' => ltrim($path, '/')])
+            : Storage::disk('public')->url(ltrim($path, '/'));
+    }
+
+    /** Uploads live in a (private) cloud bucket rather than on the local disk */
+    public static function cloud(): bool
+    {
+        return config('filesystems.disks.public.driver') !== 'local';
+    }
+
+    /** Folders the app uploads shop media into: the only ones served from the bucket */
+    public const MEDIA_FOLDERS = ['products/', 'categories/', 'blog/', 'newsletter-images/', 'resized/'];
+
+    public static function servable(string $path): bool
+    {
+        return ! str_contains($path, '..')
+            && (bool) preg_match('/^[A-Za-z0-9][A-Za-z0-9_\-\/\.]*$/', $path)
+            && collect(self::MEDIA_FOLDERS)->contains(fn ($folder) => str_starts_with($path, $folder));
     }
 
     /**
@@ -131,7 +160,7 @@ class Img
 
         $disk = Storage::disk('public');
         $resized = self::resizedPath($path, $width);
-        if ($disk->exists($resized)) {
+        if (Cache::has('img:' . $resized) || $disk->exists($resized)) {
             self::remember($resized);
 
             return $resized;

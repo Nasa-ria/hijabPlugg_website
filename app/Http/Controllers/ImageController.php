@@ -29,14 +29,51 @@ class ImageController extends Controller
             return redirect(Img::original($path), 302);
         }
 
-        // Cloud bucket (Supabase in production): send the browser to the copy there
-        if (config('filesystems.disks.public.driver') !== 'local') {
-            return redirect(Storage::disk('public')->url($resized), 302)
-                ->header('Cache-Control', 'public, max-age=86400');
+        // Private cloud bucket (Supabase in production): read the copy and send it ourselves
+        if (Img::cloud()) {
+            $bytes = Storage::disk('public')->get($resized);
+            abort_if($bytes === null || $bytes === '', 404);
+
+            return response($bytes, 200, [
+                'Content-Type' => 'image/webp',
+                'Cache-Control' => 'public, max-age=31536000, immutable',
+            ]);
         }
 
         return response()->file(Storage::disk('public')->path($resized), [
             'Content-Type' => 'image/webp',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
+    }
+
+    /**
+     * An uploaded file as stored (original photo, blog video) from the private bucket.
+     * Photos are sent by the app; videos are handed off to a short-lived signed bucket link,
+     * so the browser can stream and seek them without going through PHP.
+     */
+    public function media(string $path)
+    {
+        abort_unless(Img::cloud() && Img::servable($path), 404);
+
+        $disk = Storage::disk('public');
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+
+        if (! isset($types[$extension])) {
+            return redirect($disk->temporaryUrl($path, now()->addHours(2)), 302)
+                ->header('Cache-Control', 'private, max-age=3600');
+        }
+
+        try {
+            $bytes = $disk->get($path);
+        } catch (\Throwable) {
+            abort(404);
+        }
+        abort_if($bytes === null || $bytes === '', 404);
+
+        return response($bytes, 200, [
+            'Content-Type' => $types[$extension],
+            // Upload names are random and never reused, so the browser can keep them for good
             'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
     }

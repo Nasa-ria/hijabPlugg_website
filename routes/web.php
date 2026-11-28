@@ -60,6 +60,18 @@ Route::get('/img/{width}/{path}', [\App\Http\Controllers\ImageController::class,
         \App\Http\Middleware\TrackPageView::class,
     ]);
 
+// Uploaded files from the private storage bucket (originals and videos)
+Route::get('/media/{path}', [\App\Http\Controllers\ImageController::class, 'media'])
+    ->where('path', '.+')
+    ->name('media.show')
+    ->middleware('throttle:600,1')
+    ->withoutMiddleware([
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \App\Http\Middleware\TrackPageView::class,
+    ]);
+
 // Data saver (lite mode) switch: on / off / automatic
 Route::post('/preferences/data-saver', [\App\Http\Controllers\ImageController::class, 'dataSaver'])->name('data-saver.update')->middleware('throttle:30,1');
 
