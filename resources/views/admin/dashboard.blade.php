@@ -183,7 +183,7 @@
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${format(c.parsed.y)}` } } },
             scales: {
                 x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-                y: { beginAtZero: true, grid: { color: '#fff5d6' }, ticks: { precision: 0, callback: (v) => tick(v) } },
+                y: { beginAtZero: true, grid: { color: '#fffaea' }, ticks: { precision: 0, callback: (v) => tick(v) } },
             },
         });
         const line = (data, colour) => ({
@@ -216,7 +216,7 @@
                     plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${money(c.parsed.y)}` } } },
                     scales: {
                         x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-                        y: { grid: { color: '#fff5d6' }, ticks: { callback: (v) => money(v) } },
+                        y: { grid: { color: '#fffaea' }, ticks: { callback: (v) => money(v) } },
                     },
                 },
             });

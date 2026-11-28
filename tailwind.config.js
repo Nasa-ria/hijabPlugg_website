@@ -21,7 +21,7 @@ export default {
                 'craft-display': ['"Playfair Display"', ...defaultTheme.fontFamily.serif],
             },
             colors: {
-                // Brand palette: dark plum #3A1234 · bright rose #E0708A · porcelain #fffbeb
+                // Brand palette: dark plum #3A1234 · bright rose #E0708A · porcelain #fffdf5
 
                 // Plum: headings, links, dark sections
                 brand: {
@@ -35,11 +35,11 @@ export default {
                     700: '#521f43',
                     800: '#46183b',
                     900: '#3a1234', // Dark plum
-                    light: '#fffbeb', // Porcelain (page background)
+                    light: '#fffdf5', // Porcelain (page background)
                     gold: '#dfc980',  // Champagne gold
                     goldhover: '#c5a85c',
                     dark: '#3a1234',  // Dark plum (dark sections, footer, headings)
-                    ivory: '#fffbeb', // Porcelain text on dark plum
+                    ivory: '#fffdf5', // Porcelain text on dark plum
                 },
                 // Bright rose: buttons and icons
                 accent: {
@@ -56,12 +56,12 @@ export default {
                 },
                 // Butter: backgrounds and soft panels
                 cream: {
-                    50: '#fffefa',
-                    100: '#fffbeb', // Butter
-                    200: '#fff5d6',
-                    300: '#fcebb8',
-                    400: '#f5dc90',
-                    500: '#e6c56a',
+                    50: '#fffffd',
+                    100: '#fffdf5', // Butter
+                    200: '#fffaea',
+                    300: '#fdf3d4',
+                    400: '#f8e8b4',
+                    500: '#eed492',
                 },
             },
         },

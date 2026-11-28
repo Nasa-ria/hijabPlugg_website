@@ -16,8 +16,8 @@
     /* Chapter tones (match tailwind.config.js) */
     --tone-ink: #3a1234;         /* brand-dark: dark plum */
     --tone-plum: #46183b;        /* brand-800 */
-    --tone-cream: #fffbeb;       /* cream-100: porcelain */
-    --tone-sand: #fff5d6;        /* cream-200 */
+    --tone-cream: #fffdf5;       /* cream-100: porcelain */
+    --tone-sand: #fffaea;        /* cream-200 */
 }
 
 /* ── Stage: each chapter paints its own tone ──────────── */
@@ -158,9 +158,9 @@
 /* Signature: "Nasaari" written in the logo script */
 .story-signature text {
     font-family: 'Parisienne', cursive;
-    fill: #fffbeb;
+    fill: #fffdf5;
     fill-opacity: 0;
-    stroke: #fffbeb;
+    stroke: #fffdf5;
     stroke-width: 0.8;
     stroke-dasharray: 900;
     stroke-dashoffset: 900;

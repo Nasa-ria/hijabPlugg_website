@@ -74,7 +74,7 @@
     scroll-snap-align: start;
     padding: 0.55rem 1rem;
     border-radius: 9999px;
-    border: 1px solid #fcebb8;
+    border: 1px solid #fdf3d4;
     background: #fff;
     font-size: 0.8125rem;
     font-weight: 500;
@@ -105,7 +105,7 @@
     color: #9ca3af;
     font-size: 0.7rem;
 }
-.shop-toolbar__clear:hover { background: #fff5d6; color: #3a1234; }
+.shop-toolbar__clear:hover { background: #fffaea; color: #3a1234; }
 
 /* ── Badges ───────────────────────────────────────────── */
 .shop-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; pointer-events: none; }
@@ -176,7 +176,7 @@
     overflow: hidden;
     border: 1px solid var(--shop-image-border);
     border-radius: var(--shop-image-radius);
-    background: #fff5d6;
+    background: #fffaea;
     transition: border-color var(--shop-hover) var(--shop-ease), box-shadow var(--shop-hover) var(--shop-ease);
 }
 .shop-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--shop-ease); }
@@ -229,8 +229,8 @@
     padding: 3rem 1.5rem;
     text-align: center;
     border-radius: 2rem;
-    border: 1px solid #fcebb8;
-    background: linear-gradient(180deg, #fff 0%, #fffefa 100%);
+    border: 1px solid #fdf3d4;
+    background: linear-gradient(180deg, #fff 0%, #fffffd 100%);
     animation: shop-rise var(--shop-enter) var(--shop-ease) both;
 }
 .shop-empty__icon {
@@ -283,7 +283,7 @@
     color: #4b5563;
 }
 .shipping-notice--pod { background: #ecfdf5; border: 1px solid #a7f3d0; }
-.shipping-notice--dhl { background: #fffbeb; border: 1px solid #fde68a; }
+.shipping-notice--dhl { background: #fffdf5; border: 1px solid #fde68a; }
 .shipping-notice__icon {
     flex-shrink: 0;
     display: inline-flex;
@@ -304,7 +304,7 @@
     display: inline-flex;
     align-items: center;
     border-radius: 0.75rem;
-    border: 1px solid #fcebb8;
+    border: 1px solid #fdf3d4;
     background: rgba(255, 255, 255, 0.7);
     transition: border-color 200ms var(--shop-ease);
 }

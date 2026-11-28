@@ -1,10 +1,10 @@
 {{--
     Order confirmation + status update email (App\Mail\OrderStatusMail).
     Table layout and inline styles so it renders well in Gmail, Outlook and phone mail apps.
-    Colours: dark plum #3a1234 · bright rose #e0708a · porcelain #fffbeb
+    Colours: dark plum #3a1234 · bright rose #e0708a · porcelain #fffdf5
 --}}
 @php
-    $plum = '#3a1234'; $rose = '#e0708a'; $roseDark = '#c2506b'; $porcelain = '#fffbeb'; $line = '#fcebb8';
+    $plum = '#3a1234'; $rose = '#e0708a'; $roseDark = '#c2506b'; $porcelain = '#fffdf5'; $line = '#fdf3d4';
     $serif = "'Bodoni Moda', Georgia, 'Times New Roman', serif";
     $sans = "Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif";
     $flow = \App\Models\Order::FLOW;

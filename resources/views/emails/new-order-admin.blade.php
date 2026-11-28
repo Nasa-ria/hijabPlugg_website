@@ -2,7 +2,7 @@
     "New order" email for the store (App\Mail\NewOrderAdminMail). Same branded look as the customer emails.
 --}}
 @php
-    $plum = '#3a1234'; $rose = '#e0708a'; $porcelain = '#fffbeb'; $line = '#fcebb8';
+    $plum = '#3a1234'; $rose = '#e0708a'; $porcelain = '#fffdf5'; $line = '#fdf3d4';
     $serif = "'Bodoni Moda', Georgia, 'Times New Roman', serif";
     $sans = "Montserrat, 'Helvetica Neue', Helvetica, Arial, sans-serif";
     $paid = $order->payment_status === 'paid';
@@ -21,12 +21,12 @@
                 <tr><td style="background:{{ $plum }}; padding:22px 32px;">
                     <span style="font-size:11px; letter-spacing:3px; text-transform:uppercase; color:{{ $rose }};">New order</span>
                     <p style="margin:6px 0 0; font-family:{{ $serif }}; font-size:24px; color:{{ $porcelain }};">#{{ $order->order_number }} · ₵{{ number_format($order->total_amount, 2) }}</p>
-                    <p style="margin:6px 0 0; font-size:13px; color:#f5dc90;">{{ $order->created_at->format('j M Y, g:i a') }}</p>
+                    <p style="margin:6px 0 0; font-size:13px; color:#f8e8b4;">{{ $order->created_at->format('j M Y, g:i a') }}</p>
                 </td></tr>
 
                 {{-- Payment + customer --}}
                 <tr><td style="padding:24px 32px 0;">
-                    <p style="margin:0; display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{{ $paid ? '#ecfdf5' : '#fffbeb' }}; color:{{ $paid ? '#065f46' : '#92400e' }};">
+                    <p style="margin:0; display:inline-block; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; background:{{ $paid ? '#ecfdf5' : '#fffdf5' }}; color:{{ $paid ? '#065f46' : '#92400e' }};">
                         Payment: {{ $paid ? 'Paid' : ucfirst($order->payment_status) }}
                     </p>
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px; font-size:14px; line-height:1.7; color:#4b5563;">
