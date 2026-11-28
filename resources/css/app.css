@@ -270,14 +270,14 @@
 
 /* Section headings with a small rose accent bar */
 .blog-prose h1, .blog-prose h2 {
-    @apply relative text-2xl font-semibold tracking-tight text-brand-900 mt-12 pt-1 pl-4;
+    @apply relative text-2xl font-semibold leading-snug tracking-tight text-brand-900 mt-16 pt-1 pl-4;
 }
 .blog-prose h1::before, .blog-prose h2::before {
     content: '';
     @apply absolute left-0 top-2 bottom-1 w-1 rounded-full bg-gradient-to-b from-accent-400 to-accent-600;
 }
-.blog-prose h3, .blog-prose h4 { @apply text-xl font-semibold text-brand-900 mt-9; }
-.blog-prose h2 + *, .blog-prose h3 + * { @apply mt-3; }
+.blog-prose h3, .blog-prose h4 { @apply text-xl font-semibold leading-snug text-brand-900 mt-12; }
+.blog-prose h2 + *, .blog-prose h3 + * { @apply mt-5; }
 
 .blog-prose a { @apply font-medium text-accent-600 underline decoration-accent-200 decoration-2 underline-offset-4 hover:decoration-accent-500; }
 .blog-prose strong { @apply font-semibold text-brand-900 bg-gradient-to-t from-accent-100 from-[35%] to-transparent to-[35%]; }

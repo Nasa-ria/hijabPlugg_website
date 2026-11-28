@@ -38,6 +38,9 @@ class CartController extends Controller
      */
     public function add(Request $request)
     {
+        // Stock held by expired unpaid orders goes back on sale before checking availability
+        app(\App\Services\UnpaidOrderReleaser::class)->releaseIfDue();
+
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'variant_id' => 'nullable|integer',

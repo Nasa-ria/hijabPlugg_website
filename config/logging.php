@@ -94,6 +94,18 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // Security events (sign-ins, lockouts, admin changes, rejected webhooks): always to stderr,
+        // so they appear in Railway's logs and aren't lost when the container is replaced on deploy
+        'security' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => StreamHandler::class,
+            'formatter' => \Monolog\Formatter\JsonFormatter::class,
+            'with' => [
+                'stream' => 'php://stderr',
+            ],
+        ],
+
         'stderr' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),

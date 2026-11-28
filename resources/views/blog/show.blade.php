@@ -45,9 +45,9 @@
                     <i class="fas {{ $typeIcon }}"></i> {{ $post->type_label }}
                 </span>
             </p>
-            <h1 class="mt-5 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold leading-tight tracking-tight text-brand-900 text-balance">{{ $post->title }}</h1>
+            <h1 class="mt-5 text-3xl sm:text-4xl lg:text-[3.25rem] font-semibold leading-[1.25] sm:leading-[1.2] tracking-tight text-brand-900 text-balance">{{ $post->title }}</h1>
             @if($post->excerpt)
-                <p class="mt-5 text-lg leading-relaxed text-gray-600 max-w-2xl mx-auto">{{ $post->excerpt }}</p>
+                <p class="mt-6 text-lg leading-relaxed text-gray-600 max-w-2xl mx-auto">{{ $post->excerpt }}</p>
             @endif
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-gray-500">

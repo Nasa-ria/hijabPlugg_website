@@ -107,7 +107,7 @@ Route::post('/track-order', [\App\Http\Controllers\OrderTrackingController::clas
 
 // Checkout: open to guests (no account needed). Guests can see only orders placed in their own session.
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware('throttle:10,1');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware('throttle:checkout');
 Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->name('checkout.shipping-quote')->middleware('throttle:20,1');
 Route::get('/checkout/confirmation/{order}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 
@@ -135,14 +135,14 @@ Route::get('/size-guide', [PagesController::class, 'sizeGuide'])->name('pages.si
 Route::get('/payment/callback', [PaymentController::class, 'callback'])->name('payment.callback');
 Route::post('/payment/webhook', [PaymentController::class, 'webhook'])->name('payment.webhook');
 Route::get('/payment/{order}', [PaymentController::class, 'show'])->name('payment.show');
-Route::post('/payment/{order}/initiate', [PaymentController::class, 'initiate'])->name('payment.initiate');
+Route::post('/payment/{order}/initiate', [PaymentController::class, 'initiate'])->name('payment.initiate')->middleware('throttle:payment');
 Route::get('/payment/{order}/failed', [PaymentController::class, 'failed'])->name('payment.failed');
 
 // ==========================================
 // ADMIN PANEL ROUTES
 // ==========================================
 
-Route::middleware(['auth', 'admin', 'admin.access'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'admin.access', 'admin.audit'])->prefix('admin')->name('admin.')->group(function () {
     // Dashboard
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 

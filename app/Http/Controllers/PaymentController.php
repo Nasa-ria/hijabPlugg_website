@@ -132,6 +132,12 @@ class PaymentController extends Controller
         $signature = (string) $request->header('x-paystack-signature');
 
         if ($secret === '' || ! hash_equals(hash_hmac('sha512', $request->getContent(), $secret), $signature)) {
+            \App\Support\Security::log('paystack.webhook_rejected', [
+                'reason' => $signature === '' ? 'missing signature' : 'invalid signature',
+                'event' => mb_substr((string) $request->input('event'), 0, 40),
+                'reference' => mb_substr((string) $request->input('data.reference'), 0, 60),
+            ], 'warning');
+
             return response('Invalid signature', 401);
         }
 

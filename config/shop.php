@@ -20,7 +20,8 @@ return [
         'low_stock_threshold' => (int) env('INVENTORY_LOW_STOCK_THRESHOLD', 5),
 
         // Unpaid orders hold their stock this long, then are cancelled and the stock is released
-        'release_unpaid_after_hours' => (int) env('INVENTORY_RELEASE_UNPAID_AFTER_HOURS', 48),
+        // Short by default: Paystack (cards and MoMo) completes in minutes, and a long hold lets fake orders block stock
+        'release_unpaid_after_hours' => (int) env('INVENTORY_RELEASE_UNPAID_AFTER_HOURS', 2),
 
         // Largest Excel import accepted (rows)
         'import_max_rows' => (int) env('INVENTORY_IMPORT_MAX_ROWS', 2000),

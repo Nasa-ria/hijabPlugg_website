@@ -124,7 +124,7 @@
                         <i class="fas fa-info-circle text-accent-500"></i>Need Help?
                     </p>
                     <p class="text-xs text-gray-600 leading-relaxed">
-                        If payment doesn't complete, you can return here and try again. Your items are reserved for {{ config('shop.inventory.release_unpaid_after_hours') }} hours.
+                        If payment doesn't complete, you can return here and try again. Your items are reserved for {{ trans_choice('{1} 1 hour|[2,*] :count hours', config('shop.inventory.release_unpaid_after_hours')) }}.
                     </p>
                 </div>
 

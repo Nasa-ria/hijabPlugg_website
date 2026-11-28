@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    use ThrottlesLogins;
+
     public function showLogin()
     {
         return view('auth.login');
@@ -21,7 +24,10 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        $this->ensureNotLockedOut($request, 'login');
+
         if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            $this->clearLoginAttempts($request, 'login');
             $request->session()->regenerate();
 
             $user = Auth::user();
@@ -33,7 +39,9 @@ class AuthController extends Controller
             return redirect()->intended(route('products.index'));
         }
 
-        return back()->withErrors(['email' => 'Invalid credentials provided.'])->withInput();
+        $this->recordFailedLogin($request, 'login');
+
+        return back()->withErrors(['email' => 'Invalid credentials provided.'])->withInput($request->only('email'));
     }
 
     public function showRegister()

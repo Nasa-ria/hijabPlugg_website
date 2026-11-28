@@ -9,6 +9,8 @@ use App\Models\Payment;
 use App\Services\CheckoutCalculator;
 use App\Services\CurrencyService;
 use App\Services\InventoryService;
+use App\Services\UnpaidOrderReleaser;
+use App\Support\Security;
 use App\Services\Shipping\ShippingQuoteException;
 use App\Support\Countries;
 use Illuminate\Http\Request;
@@ -17,10 +19,14 @@ use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
+    /** Unpaid orders reserve stock, so one email may only have this many open at a time */
+    private const MAX_OPEN_UNPAID_ORDERS = 3;
+
     public function __construct(
         private CheckoutCalculator $calculator,
         private CurrencyService $currency,
         private InventoryService $inventory,
+        private UnpaidOrderReleaser $releaser,
     ) {
     }
 
@@ -34,6 +40,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        $this->releaser->releaseIfDue();
         $user = auth()->user();
         $country = old('country') ?: (Countries::code($user?->country) ?? $this->currency->country() ?? config('shipping.domestic_country', 'GH'));
         $destination = [
@@ -115,6 +122,22 @@ class CheckoutController extends Controller
         $cart = session('cart', []);
         if (empty($cart)) {
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
+        }
+
+        // Expired unpaid orders give their stock back before this order reserves any
+        $this->releaser->releaseIfDue();
+
+        // Unpaid orders hold stock: one email can't keep many of them open at once
+        $email = strtolower(trim($data['email']));
+        $openUnpaid = Order::where('customer_email', $email)
+            ->where('payment_status', '!=', 'paid')
+            ->where('status', '!=', 'cancelled')
+            ->whereNull('stock_released_at')
+            ->count();
+        if ($openUnpaid >= self::MAX_OPEN_UNPAID_ORDERS) {
+            Security::log('checkout.unpaid_limit', ['account' => Security::maskEmail($email), 'open_unpaid' => $openUnpaid], 'warning');
+
+            return back()->withInput()->with('error', 'You already have unpaid orders waiting for payment. Please pay for one of them or try again in a couple of hours.');
         }
 
         $destination = $this->destination($data);
